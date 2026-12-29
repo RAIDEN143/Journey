@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>Sam Journey — Goals, Trading &amp; Risk OS</title>
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Navigation Bar -->
+    <header class="top-navbar">
+      <div class="top-navbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+              <rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#05070a" stroke="url(#samStroke)" stroke-width="1.6" />
+              <path d="M11 26L17 20L21 23L29 13" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M24 13H29V18" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <defs>
+                <linearGradient id="samStroke" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#10b981" />
+                  <stop offset="1" stop-color="#fbbf24" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <h1>Sam Journey</h1>
+            <p class="muted">Discipline · Trading · Goals This Year</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="goals">Goals This Year</button>
+          <button class="nav-btn" data-tab="session">Journey</button>
+          <button class="nav-btn" data-tab="risk">Risk Management</button>
+          <button class="nav-btn" data-tab="habits">Daily Discipline</button>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="goal-pill" title="Goals Completed This Year">
+            <span class="muted">Goals:</span>
+            <strong class="pos" id="topbar-goals-pct">0%</strong>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="export-btn">Export</button>
+          <label class="btn btn-secondary btn-sm file-label">
+            Import
+            <input type="file" id="import-input" accept=".json" hidden />
+          </label>
+          <button class="btn btn-danger btn-sm" id="reset-btn">Reset</button>
+        </div>
+      </div>
+      <div class="top-progress-line">
+        <div class="progress-fill" id="topbar-progress"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2 id="page-title">Goals This Year</h2>
+          <p class="muted" id="page-subtitle">Stay disciplined, pass funded accounts, take care of family, and build your future.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="quick-add-btn">+ Log Session</button>
+      </div>
+
+      <!-- TAB 1: GOALS THIS YEAR (DEFAULT) -->
+      <section class="tab-panel active" id="tab-goals">
+        <div class="hero-card">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-top">
+            <div class="hero-copy">
+              <span class="eyebrow">Sam's Yearly Masterplan</span>
+              <div class="hero-value" id="goals-hero-count">0 / 11 Completed</div>
+              <p class="muted" id="goals-hero-sub">Check off each goal as you execute your trading and life plan.</p>
+            </div>
+            <div class="hero-ring-wrap">
+              <svg class="hero-ring" viewBox="0 0 92 92" aria-hidden="true">
+                <defs>
+                  <linearGradient id="heroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="60%" stop-color="#34d399" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                </defs>
+                <circle class="hero-ring-track" cx="46" cy="46" r="38" />
+                <circle class="hero-ring-fill" id="goals-ring-fill" cx="46" cy="46" r="38" />
+              </svg>
+              <div class="hero-pct-box">
+                <span id="goals-hero-pct">0%</span>
+                <small>Complete</small>
+              </div>
+            </div>
+          </div>
+          <div class="progress-track lg">
+            <div class="progress-fill" id="goals-progress-bar"></div>
+          </div>
+          <div class="hero-cats-strip" id="goals-cat-strip"></div>
+        </div>
+
+        <div id="goals-grid" class="goals-grid"></div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-head">
+            <div>
+              <h3>Add a New Goal</h3>
+              <span class="muted">Organize extra milestones into any category</span>
+            </div>
+          </div>
+          <form id="goal-add-form" class="goal-add-row">
+            <select id="new-goal-cat">
+              <option value="discipline">Discipline &amp; Trading</option>
+              <option value="income">Income &amp; Funded Accounts</option>
+              <option value="lifestyle">Gear &amp; Family</option>
+              <option value="vision">Business &amp; Study Abroad</option>
+            </select>
+            <input type="text" id="new-goal-text" placeholder="Type a new goal to add..." required />
+            <button type="submit" class="btn btn-primary">+ Add Goal</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: JOURNEY -->
+      <section class="tab-panel" id="tab-session">
+        <div class="kpi-grid-6">
+          <div class="kpi-card">
+            <span class="kpi-label">Initial Capital</span>
+            <strong class="kpi-value" id="ses-init">$100.00</strong>
+            <span class="kpi-sub" id="ses-live-sub">Account: $100.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Live Session Balance</span>
+            <strong class="kpi-value pos" id="ses-networth">$100.00</strong>
+            <span class="kpi-sub" id="ses-pnl-sub">Banked: $0.00 · P&amp;L: $0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Target Ending</span>
+            <strong class="kpi-value" id="ses-target-end">$0.00</strong>
+            <span class="kpi-sub" id="ses-goal-sub">Plan Target</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Days Completed</span>
+            <strong class="kpi-value" id="ses-days-done">0 / 35</strong>
+            <span class="kpi-sub" id="ses-wl-sub">0W · 0L</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Plan Progress</span>
+            <strong class="kpi-value pos" id="ses-progress-pct">0.0%</strong>
+            <div class="progress-track" style="margin-top:4px;">
+              <div class="progress-fill" id="ses-progress-bar"></div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Rule Discipline</span>
+            <strong class="kpi-value" id="ses-discipline">—</strong>
+            <span class="kpi-sub" id="ses-disc-sub">Awaiting Day 1</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow" id="ses-active-badge">Active Session · Day 1</span>
+                <h3 style="margin-top:4px;">Today's Rules &amp; Checklist</h3>
+              </div>
+              <span class="phase-badge current" id="ses-checklist-count">0 / 3 checked</span>
+            </div>
+
+            <div class="session-metrics">
+              <div class="mini-stat">
+                <span>Start Balance</span>
+                <strong id="ses-day-start">$100.00</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Target End</span>
+                <strong class="pos" id="ses-day-end">$126.57</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Profit Goal</span>
+                <strong class="pos" id="ses-day-goal">+$26.57</strong>
+              </div>
+              <div class="mini-stat" id="ses-lot-stat">
+                <span id="ses-lot-label">Lot Size (50 pips)</span>
+                <strong class="pos" id="ses-day-lot">0.04 lots</strong>
+              </div>
+              <div class="mini-stat">
+                <span id="ses-risk-label">Max Risk (1:1.5)</span>
+                <strong class="neg" id="ses-day-risk">-$17.71</strong>
+              </div>
+            </div>
+
+            <div class="habits-list" id="ses-rule-list" style="margin: 14px 0;">
+              <label class="habit-row habit-left">
+                <input type="checkbox" class="ses-rule-cb" data-rule="r1" />
+                <span>Set position size strictly using Risk Management</span>
+              </label>
+              <label class="habit-row habit-left">
+                <input type="checkbox" class="ses-rule-cb" data-rule="r2" />
+                <span>Cap stop loss at max daily risk before entering</span>
+              </label>
+              <label class="habit-row habit-left">
+                <input type="checkbox" class="ses-rule-cb" data-rule="r3" />
+                <span>Stop trading immediately after profit goal or max stop hits</span>
+              </label>
+            </div>
+
+            <div class="stack-form">
+              <div class="row-2">
+                <label>
+                  Actual P&amp;L ($)
+                  <input type="number" step="0.01" id="ses-actual-pnl" placeholder="e.g. 26.57 or -17.71" />
+                </label>
+                <label>
+                  Withdrawal Banked ($)
+                  <input type="number" step="0.01" min="0" id="ses-withdrawal" placeholder="e.g. 0.00" value="0" />
+                </label>
+              </div>
+              <div class="habit-left" style="padding: 4px 0;">
+                <input type="checkbox" id="ses-followed-rules" checked />
+                <span>Followed rules</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="ses-mark-done">Mark Day Done</button>
+                <button type="button" class="btn btn-secondary" id="ses-hit-goal">Hit Goal</button>
+                <button type="button" class="btn btn-danger" id="ses-hit-stop">Hit Stop</button>
+                <button type="button" class="btn btn-secondary" id="ses-extend-35" style="display:none;">+35 More Days</button>
+                <button type="button" class="btn btn-danger" id="ses-start-over" style="display:none;">Start Over</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Planned vs. Actual Curve</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="dot-cyan"></i>Planned</span>
+                  <span class="legend-item"><i class="dot-emerald"></i>Actual</span>
+                  <span class="legend-item"><i class="dot-gold"></i>W/D Day</span>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-secondary chart-mode-btn active" data-chart="equity">Equity Curve</button>
+                <button type="button" class="btn btn-sm btn-secondary chart-mode-btn" data-chart="pnl">Daily P&amp;L</button>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height: 290px;">
+              <svg id="ses-chart" viewBox="0 0 640 270" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3>Day-by-Day Schedule</h3>
+              <span class="muted">Adjust your plan or check off days</span>
+            </div>
+            <div class="schedule-controls">
+              <select id="plan-style" style="padding:6px 10px; font-size:13px;">
+                <option value="compounding">Raiden 1</option>
+                <option value="normal">Raiden 2</option>
+              </select>
+              <label class="inline-mini">Start $
+                <input type="number" id="plan-start" value="100" min="1" step="50" />
+              </label>
+              <label class="inline-mini">Target $
+                <input type="number" id="plan-target" value="100000" min="100" step="1000" style="width:92px;" />
+              </label>
+              <label class="inline-mini">Daily %
+                <input type="number" id="plan-rate" value="26.57" min="0.5" max="200" step="0.1" />
+              </label>
+              <label class="inline-mini">Days
+                <input type="number" id="plan-days" value="35" min="1" max="365" step="1" />
+              </label>
+              <select id="plan-lot-mode" style="padding:6px 10px; font-size:13px;">
+                <option value="auto" selected>Auto Lot Size</option>
+                <option value="none">No Auto Lot Size</option>
+              </select>
+              <label class="inline-mini" id="plan-sl-wrap">SL Pips
+                <input type="number" id="plan-sl" value="50" min="1" max="500" step="1" />
+              </label>
+              <label class="inline-mini">R:R
+                <select id="plan-rr" style="padding:6px 8px; font-size:13px;">
+                  <option value="1.5" selected>1:1.5</option>
+                  <option value="2">1:2</option>
+                  <option value="3">1:3</option>
+                  <option value="4">1:4</option>
+                  <option value="5">1:5</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-sm btn-secondary" id="extend-days-btn">+35 Days</button>
+              <button type="button" class="btn btn-sm btn-danger" id="reset-plan-btn">Reset Plan</button>
+              <label class="inline-mini">W/D Every
+                <input type="number" id="plan-wd-every" value="7" min="0" max="60" step="1" />
+              </label>
+              <label class="inline-mini">W/D %
+                <input type="number" id="plan-wd-pct" value="25" min="0" max="90" step="5" />
+              </label>
+              <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-secondary filter-btn active" data-filter="all">All</button>
+                <button type="button" class="btn btn-sm btn-secondary filter-btn" data-filter="checkpoints">Checkpoints</button>
+                <button type="button" class="btn btn-sm btn-secondary filter-btn" data-filter="remaining">Remaining</button>
+                <button type="button" class="btn btn-sm btn-secondary filter-btn" data-filter="done">Done</button>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-secondary view-btn active" data-view="board">Board</button>
+                <button type="button" class="btn btn-sm btn-secondary view-btn" data-view="table">Table</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="schedule-container"></div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-head">
+            <div>
+              <h3>Withdrawal Checkpoints</h3>
+              <span class="muted">Real money banked on schedule</span>
+            </div>
+            <strong class="pos" id="wd-summary-total">Planned: $0.00 · Banked: $0.00</strong>
+          </div>
+          <div id="wd-checkpoints-grid" class="board-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RISK MANAGEMENT -->
+      <section class="tab-panel" id="tab-risk">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Dollar Risk / Trade</span>
+            <strong class="kpi-value neg" id="rk-dollar-risk">$0.00</strong>
+            <span class="kpi-sub" id="rk-risk-pct-label">1.0% of account</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Recommended Lot Size</span>
+            <strong class="kpi-value pos" id="rk-lot-size">0.00 lots</strong>
+            <span class="kpi-sub" id="rk-sl-label">Based on stop loss</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" id="rk-rr-label">1:1.5 Target Profit</span>
+            <strong class="kpi-value pos" id="rk-rr-targets">$0.00</strong>
+            <span class="kpi-sub" id="rk-tp-price">Enter Entry price for SL &amp; TP levels</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Max Daily Loss (Prop Safe)</span>
+            <strong class="kpi-value" id="rk-daily-max">$0.00</strong>
+            <span class="kpi-sub" id="rk-max-losses">Stop after 3 max losses/day</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Position Size &amp; Risk Calculator</h3>
+              <label class="toggle-chip">
+                <input type="checkbox" id="rk-buffer" />
+                <span>50% Drawdown Buffer</span>
+              </label>
+            </div>
+            <div class="stack-form">
+              <div class="row-2">
+                <label>
+                  Account Balance ($)
+                  <input type="number" step="0.01" min="0" id="rk-balance" value="10000" />
+                </label>
+                <label>
+                  Risk Input Mode
+                  <select id="rk-mode">
+                    <option value="pct">Risk by % of Account</option>
+                    <option value="dollar">Risk by Fixed Dollar ($)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row-2">
+                <label id="rk-pct-wrap">
+                  Risk Per Trade (%)
+                  <input type="number" step="0.1" min="0.1" max="100" id="rk-pct" value="1" />
+                </label>
+                <label id="rk-dollar-wrap" style="display:none;">
+                  Fixed Dollar Risk ($)
+                  <input type="number" step="1" min="1" id="rk-fixed-dollar" value="100" />
+                </label>
+                <label>
+                  Stop Loss (Pips / Points)
+                  <input type="number" step="0.1" min="0.1" id="rk-sl" value="50" />
+                </label>
+              </div>
+              <div class="row-2">
+                <div class="field-group">
+                  <span class="field-label">Symbol / Instrument</span>
+                  <select id="rk-preset">
+                    <optgroup label="Metals &amp; Commodities">
+                      <option value="10" data-pipsize="0.1" data-dec="2" selected>XAU/USD Gold ($10 / 0.10 move)</option>
+                      <option value="50" data-pipsize="0.01" data-dec="3">XAG/USD Silver ($50 / 0.01 move)</option>
+                      <option value="10" data-pipsize="0.01" data-dec="2">USOIL WTI ($10 / 0.01 move)</option>
+                    </optgroup>
+                    <optgroup label="Forex Majors">
+                      <option value="10" data-pipsize="0.0001" data-dec="5">EUR/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">GBP/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">AUD/USD ($10 / pip)</option>
+                      <option value="10" data-pipsize="0.0001" data-dec="5">NZD/USD ($10 / pip)</option>
+                      <option value="6.5" data-pipsize="0.01" data-dec="3">USD/JPY (~$6.50 / pip)</option>
+                      <option value="7.3" data-pipsize="0.0001" data-dec="5">USD/CAD (~$7.30 / pip)</option>
+                      <option value="11.3" data-pipsize="0.0001" data-dec="5">USD/CHF (~$11.30 / pip)</option>
+                    </optgroup>
+                    <optgroup label="Indices">
+                      <option value="1" data-pipsize="1" data-dec="2">NAS100 / US100 ($1 / point)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">US30 Dow ($1 / point)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">SPX500 ($1 / point)</option>
+                      <option value="1.08" data-pipsize="1" data-dec="2">GER40 DAX (~$1.08 / point)</option>
+                    </optgroup>
+                    <optgroup label="Crypto">
+                      <option value="1" data-pipsize="1" data-dec="2">BTC/USD ($1 / $1 move per 1 BTC)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">ETH/USD ($1 / $1 move per 1 ETH)</option>
+                      <option value="1" data-pipsize="1" data-dec="2">SOL/USD ($1 / $1 move per 1 SOL)</option>
+                    </optgroup>
+                    <option value="custom" data-pipsize="0.0001" data-dec="4">Custom Pip / Point Value</option>
+                  </select>
+                </div>
+                <label>
+                  Pip / Point Value ($ per 1.00 lot)
+                  <input type="number" step="0.01" min="0.01" id="rk-pipval" value="10" />
+                </label>
+              </div>
+              <div class="row-2">
+                <label>
+                  Risk-to-Reward Ratio
+                  <select id="rk-rr">
+                    <option value="1.5" selected>1:1.5 Risk-to-Reward</option>
+                    <option value="2">1:2 Risk-to-Reward</option>
+                    <option value="3">1:3 Risk-to-Reward</option>
+                    <option value="4">1:4 Risk-to-Reward</option>
+                    <option value="5">1:5 Risk-to-Reward</option>
+                  </select>
+                </label>
+                <label>
+                  Daily Loss Limit (%)
+                  <input type="number" step="0.5" min="0.5" max="100" id="rk-dailylimit" value="3" />
+                </label>
+              </div>
+              <div class="row-2">
+                <label>
+                  Entry Price (Optional)
+                  <input type="number" step="any" id="rk-entry" placeholder="e.g. 2650.00" />
+                </label>
+                <label>
+                  Direction
+                  <select id="rk-dir">
+                    <option value="long">Long (Buy)</option>
+                    <option value="short">Short (Sell)</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Manual Stop Loss Price (Optional — leave blank to auto-calculate)
+                <input type="number" step="any" id="rk-sl-price" placeholder="Auto from Entry &amp; SL Pips" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Risk Plan Mode</h3>
+              <select id="rk-plan-mode" style="width:auto; padding:6px 10px; font-size:13px;">
+                <option value="safe">Prop Safe (1% Risk)</option>
+                <option value="balanced">Balanced (2% Risk)</option>
+                <option value="high">High Risk Plan (5%–10%)</option>
+                <option value="dollar">Fixed Dollar Risk ($)</option>
+              </select>
+            </div>
+            <div class="habits-list" id="rk-plan-rules">
+              <div class="habit-row"><span>1. Risk <strong>0.5% – 1%</strong> per trade to protect capital.</span></div>
+              <div class="habit-row"><span>2. Hard daily stop at <strong>3% loss</strong> (or 2 losses in a row).</span></div>
+              <div class="habit-row"><span>3. Only take setups with at least <strong>1:1.5 or 1:2 R:R</strong>.</span></div>
+              <div class="habit-row"><span>4. Never move your stop loss wider once in a trade.</span></div>
+              <div class="habit-row"><span>5. Never buy another prop challenge until 50+ journaled trades are profitable.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-head" style="flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 id="mb-title">Monthly Target Breakdown (1:1.5 &amp; 1:2 R:R)</h3>
+              <span class="muted">Exact math &amp; full explanation to hit your monthly goal ($1k → $5k → $100k)</span>
+            </div>
+            <div class="schedule-controls">
+              <label class="inline-mini">R:R
+                <select id="mb-rr" style="padding:6px 8px; font-size:13px;">
+                  <option value="1.5" selected>1:1.5 R:R</option>
+                  <option value="2">1:2 R:R</option>
+                  <option value="3">1:3 R:R</option>
+                </select>
+              </label>
+              <label class="inline-mini">Monthly Goal $
+                <input type="number" id="mb-goal" value="5000" min="100" step="500" style="width:105px;" />
+              </label>
+              <label class="inline-mini">Win Rate %
+                <input type="number" id="mb-winrate" value="55" min="10" max="95" step="1" />
+              </label>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Daily Target (20 days)</span>
+              <strong class="kpi-value pos" id="mb-daily">$250.00</strong>
+              <span class="kpi-sub" id="mb-weekly">$1,250 / week</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Profit / Win (at current risk)</span>
+              <strong class="kpi-value pos" id="mb-win-amt">$150.00</strong>
+              <span class="kpi-sub" id="mb-breakeven">Breakeven WR: 40.0%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Avg Expected / Trade</span>
+              <strong class="kpi-value" id="mb-ev">$0.00</strong>
+              <span class="kpi-sub" id="mb-trades-needed">0 trades/month needed</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Capital Needed</span>
+              <strong class="kpi-value" id="mb-cap-needed">$0.00</strong>
+              <span class="kpi-sub" id="mb-cap-sub">For ~20 trades/month</span>
+            </div>
+          </div>
+          <div class="goal-mini" id="mb-explain" style="font-size: 13px; line-height: 1.6;"></div>
+        </div>
+
+        <div class="grid-form-table" style="margin-top: 20px;">
+          <div class="card">
+            <h3 id="cmp-card-title">Weekly Road to $10k</h3>
+            <div class="stack-form">
+              <label>
+                Starting Balance ($)
+                <input type="number" step="50" min="1" id="cmp-start" value="100" />
+              </label>
+              <label>
+                Target Goal ($)
+                <input type="number" step="1000" min="100" id="cmp-target" value="10000" />
+              </label>
+              <label>
+                Weekly Growth Target (%)
+                <input type="number" step="0.5" min="0.5" max="100" id="cmp-rate" value="8" />
+              </label>
+              <div class="goal-mini" style="margin-top: 6px;">
+                <div class="goal-mini-row">
+                  <span id="cmp-time-label">Time to Reach $10k</span>
+                  <strong class="pos" id="cmp-time">—</strong>
+                </div>
+                <p class="muted" id="cmp-summary">Pure trading compounding to your target.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 id="cmp-table-title">Weekly Roadmap to $10k</h3>
+              <span class="muted" id="cmp-req-rate">Every week until $10k</span>
+            </div>
+            <div class="table-wrap" style="max-height: 360px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Week</th>
+                    <th>Weekly Profit Goal</th>
+                    <th>Target Balance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="cmp-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DAILY DISCIPLINE -->
+      <section class="tab-panel" id="tab-habits">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Daily Non-Negotiables</h3>
+              <span class="muted" id="habit-date-label">Today</span>
+            </div>
+            <div id="habits-list" class="habits-list"></div>
+            <form id="habit-add-form" class="inline-form">
+              <input type="text" id="new-habit-input" placeholder="Add a custom daily habit..." required />
+              <button type="submit" class="btn btn-secondary">Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Daily Discipline Log</h3>
+              <span class="muted">Build unbreakable consistency</span>
+            </div>
+            <form id="life-form" class="stack-form">
+              <div class="row-2">
+                <label>
+                  Date
+                  <input type="date" id="life-date" required />
+                </label>
+                <label>
+                  Focus Hours
+                  <input type="number" step="0.5" min="0" max="24" id="life-hours" value="4" required />
+                </label>
+              </div>
+              <div class="row-2">
+                <label>
+                  Main Focus
+                  <select id="life-area">
+                    <option value="Trading & Backtesting">Trading &amp; Backtesting</option>
+                    <option value="Prop Firm Challenge">Prop Firm Challenge</option>
+                    <option value="Business & Study Prep">Business &amp; Study Prep</option>
+                    <option value="Health & Mindset">Health &amp; Mindset</option>
+                  </select>
+                </label>
+                <label>
+                  Discipline Score (1–5)
+                  <select id="life-rating">
+                    <option value="5">5 - Locked In</option>
+                    <option value="4">4 - Strong</option>
+                    <option value="3">3 - Average</option>
+                    <option value="2">2 - Low</option>
+                    <option value="1">1 - Off Day</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                What I Did Today &amp; Lesson
+                <input type="text" id="life-summary" placeholder="e.g. Followed 1:1.5 risk rules, no FOMO, gym 1h" required />
+              </label>
+              <button type="submit" class="btn btn-primary">Save Daily Log</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-head">
+            <h3>Discipline History</h3>
+            <span class="muted" id="life-total-label">0 days logged</span>
+          </div>
+          <div class="table-wrap" style="max-height: 320px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Focus</th>
+                  <th>Hours</th>
+                  <th>Score</th>
+                  <th>Summary</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="life-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
